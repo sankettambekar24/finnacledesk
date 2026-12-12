@@ -106,3 +106,9 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** "go ahead"
 **Done:** Code generation plan approved. Starting implementation.
 **Decision:** Student approved code generation plan - proceeding to write code.
+
+
+## Finish, 2026-12-12T14:09:50Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 1: the Gemini call"."
+**Done:** All tests passed. Updated guide-state.md and audit.md. Ready to stage files, check for keys, and commit.
+**Decision:** Student approved the implementation and requested commit with message "Module 1: the Gemini call".
