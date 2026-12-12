@@ -35,11 +35,12 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1.module 1-  the architecture startts with user then chat agent , then guardrails , and then agents loop while using llms apis works as knowledge hand book, with human in loop, and then  output.
 2.
 3.
-4.
-5.
+4. module 1 -We retry up to 3 times with exponential backoff 1s, then up to 4s wait. the  handles this automatically. After 3 failures, we raise GeminiAPIError.This keeps the service reliable without exposing technical errors to employees.
+
+5. module 1 : Only the employees message text and a system instruction go to Gemini -no personal data, no employee IDs. The API key stays in .env 
 6.
-7.
-8.
+7.module 1 :Shows real token counts from Gemini (like 44 input + 38 output = 82 total) in about 1.5 seconds. LangSmith calculates exact cost.
+8.module 1 : Built call_gemini() function with retry logic. Followed G.U.I.D.E.: requirements, plans, code, tests, commit. Everything else was given.
