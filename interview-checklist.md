@@ -36,23 +36,28 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.module 1-  the architecture startts with user then chat agent , then guardrails ,    and then agents loop while using llms apis works as knowledge hand book, with human in loop, and then  output.
-   module 3A -  The request goes through the guard first, which is a pattern check on the message text. If it passes, it hits the agent, which calls Gemini and has tools it can use. I built the guard and wired it into the request flow; the agent loop itself was given as a starter.
-   
+    module 3A -  The request goes through the guard first, which is a pattern check on the message text. If it passes, it hits the agent, which calls Gemini and has tools it can use. I built the guard and wired it into the request flow; the agent loop itself was given as a starter.
+    module 3B - User sends message, guard checks it, then the agent runs as a graph: model step, then tool step, then a check on how many calls were made. The agent can call Gemini, search the handbook, and check claims. I built the agent wiring and the claims tool, the graph structure came from the starter.
+
 
 2.module 2- the AI only answers from handbook passages we give it. We search for relevant rules show them to Gemini, and cite which rules it used. If Gemini mentions FIN-099 but search didn't find it, we filter it out - only real rule IDs appear as sources so finance team can verify.
     module 3A -  We block any message that contains a staff ID pattern like EMP-1234 before the AI even runs. The refusal message is returned directly, no API call made. I wrote the guard regex myself, the refusal response format was given.
-3.
+    
+3. module 3B -The claims tool doesn't accept employee IDs as input, so it can't be asked to pull someone else's data. There's also a 4-call limit on the agent, so it can't loop forever. The guard from 3A still runs first, so staff IDs in the message never reach the model.
+
 4. module 1 -We retry up to 3 times with exponential backoff 1s, then up to 4s wait. the  handles this automatically. After 3 failures, we raise GeminiAPIError.This keeps the service reliable without exposing technical errors to employees.
 
 5. module 1 : Only the employees message text and a system instruction go to Gemini -no personal data, no employee IDs. The API key stays in .env
 
 6. module 2 : We use cosine similarity for semantic search. Each handbook rule becomes a vector (list of numbers from embedding). Questions also become vectors. We find rules with smallest cosine distance (most similar direction). Score = 1 - distance, so 1.0 means perfect match, 0.0 means unrelated.
     module 3A -  The guard is basically a regex pattern match. Simple but fast, and no wording can sneak past it because it checks the raw input before anything else happens.
+    module 3B -  The agent is a graph, not a free loop. Model step, tool step, conditional edge that checks the call count. This means the path is fixed and testable. The claims tool itself uses a set of claim IDs for fast lookup.
 
 
 7.module 1 :Shows real token counts from Gemini (like 44 input + 38 output = 82 total) in about 1.5 seconds. LangSmith calculates exact cost.
 module 2:  Now it takes about 1 second to search the handbook and 1.5 seconds for Gemini to reply, so around 2.5 seconds total. It costs more tokens now because we send handbook passages along with the question, usually around 800 tokens instead of 80. LangSmith tracks the exact cost
       module 3A - The guard adds almost nothing, maybe a few milliseconds. The real cost is still the Gemini call. I checked the timing under the reply and it didn't noticeably change from Module 2.
+      module 3B -  Now it's 2-3 AI calls per question, so around 2-3 seconds and more tokens. LangSmith shows the per-request cost in the trace. The claim check adds some time but not much since it's just a local lookup.
 
 
 8.module 1 : Built callgemini() function with retry logic. Followed GUIDE: requirements, plans, code, tests, commit. Everything else was given.
