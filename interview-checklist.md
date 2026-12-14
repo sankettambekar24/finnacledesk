@@ -35,7 +35,8 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.module 1-  the architecture startts with user then chat agent , then guardrails ,    and then agents loop while using llms apis works as knowledge hand book, with human in loop, and then  output.
+1.
+module 1-  the architecture startts with user then chat agent , then guardrails ,    and then agents loop while using llms apis works as knowledge hand book, with human in loop, and then  output.
 
     module 3A -  The request goes through the guard first, which is a pattern check on the message text. If it passes, it hits the agent, which calls Gemini and has tools it can use. I built the guard and wired it into the request flow; the agent loop itself was given as a starter.
 
@@ -43,12 +44,15 @@ For each question, write two or three sentences in your own words, with one real
 
     module 4-didn't add a new service. The rule card is just a JSON file that the claims tool reads when it runs, so the agent flow stayed the same — guard, agent, tool, response. I built the tool that loads the card and applies it; the file format and the starter server were given.
 
+     Module 5- added a state and a link, not a new service. A claim sits in a state field (waiting, then approved or rejected), and the approval link carries a signature. I built the state transitions and the approval endpoint; the storage layer was given.
 
 
 
 
 
-2.module 2- the AI only answers from handbook passages we give it. We search for relevant rules show them to Gemini, and cite which rules it used. If Gemini mentions FIN-099 but search didn't find it, we filter it out - only real rule IDs appear as sources so finance team can verify.
+
+2.
+module 2- the AI only answers from handbook passages we give it. We search for relevant rules show them to Gemini, and cite which rules it used. If Gemini mentions FIN-099 but search didn't find it, we filter it out - only real rule IDs appear as sources so finance team can verify.
 
     module 3A -  We block any message that contains a staff ID pattern like EMP-1234 before the AI even runs. The refusal message is returned directly, no API call made. I wrote the guard regex myself, the refusal response format was given.
 
@@ -57,25 +61,19 @@ For each question, write two or three sentences in your own words, with one real
 
 
 
-3. module 3B -The claims tool doesn't accept employee IDs as input, so it can't be asked to pull someone else's data. There's also a 4-call limit on the agent, so it can't loop forever. The guard from 3A still runs first, so staff IDs in the message never reach the model.
+3.
+ module 3B -The claims tool doesn't accept employee IDs as input, so it can't be asked to pull someone else's data. There's also a 4-call limit on the agent, so it can't loop forever. The guard from 3A still runs first, so staff IDs in the message never reach the model.
 
      module 4-The tool can't decide a claim on its own. It reads the limits from the rule card, finds the matching rule, and only hands back a decision for a human manager to approve. Also if the limit isn't in the card, it refuses instead of guessing. I wrote the lookup part, the approval step was given.
+     
+     Module 5- The agent can't approve or reject a claim. It can only move a claim from waiting to "needs approval", and a manager has to click the signed link. And the state machine blocks going backwards, so a rejected claim can't be flipped back to waiting. I wrote the transition check, the rejection path was in the starter.
 
 
 
 
 
-
-4. module 1 -We retry up to 3 times with exponential backoff 1s, then up to 4s wait. the  handles this automatically. After 3 failures, we raise GeminiAPIError.This keeps the service reliable without exposing technical errors to employees.
-
-
-
-
-
-
-
-5. module 1 : Only the employees message text and a system instruction go to Gemini -no personal data, no employee IDs. The API key stays in .env
-
+4. 
+module 1 -We retry up to 3 times with exponential backoff 1s, then up to 4s wait. the  handles this automatically. After 3 failures, we raise GeminiAPIError.This keeps the service reliable without exposing technical errors to employees.
 
 
 
@@ -83,7 +81,18 @@ For each question, write two or three sentences in your own words, with one real
 
 
 
-6. module 2 : We use cosine similarity for semantic search. Each handbook rule becomes a vector (list of numbers from embedding). Questions also become vectors. We find rules with smallest cosine distance (most similar direction). Score = 1 - distance, so 1.0 means perfect match, 0.0 means unrelated.
+5. 
+module 1 : Only the employees message text and a system instruction go to Gemini -no personal data, no employee IDs. The API key stays in .env
+
+      Module 5-The manager's approval goes to the server, not to Gemini. The signature is a hash of the claim ID plus a secret from .env, so the model never sees the secret and the asker's identity is never taken from the message text.
+
+
+
+
+
+
+6.
+ module 2 : We use cosine similarity for semantic search. Each handbook rule becomes a vector (list of numbers from embedding). Questions also become vectors. We find rules with smallest cosine distance (most similar direction). Score = 1 - distance, so 1.0 means perfect match, 0.0 means unrelated.
 
     module 3A -  The guard is basically a regex pattern match. Simple but fast, and no wording can sneak past it because it checks the raw input before anything else happens.
 
@@ -91,12 +100,13 @@ For each question, write two or three sentences in your own words, with one real
 
     module 4-  Two things. The rule card is a decision table read from a file, so changing a limit means editing the file, not touching code. The duplicate check builds a set of (vendor, date) pairs from that employee's earlier claims, so each check is one lookup no matter how many claims are stored.
 
+    Module 5-  The claim's life is a state machine — allowed moves are listed, anything else is refused. The exactly-once part is one conditional update: the row is only changed if it is still in the waiting state, and the signature on the link is checked first. First click wins, a tampered link gets refused.
+   
 
 
 
-
-
-7.module 1 :Shows real token counts from Gemini (like 44 input + 38 output = 82 total) in about 1.5 seconds. LangSmith calculates exact cost.
+7.
+module 1 :Shows real token counts from Gemini (like 44 input + 38 output = 82 total) in about 1.5 seconds. LangSmith calculates exact cost.
 
 module 2:  Now it takes about 1 second to search the handbook and 1.5 seconds for Gemini to reply, so around 2.5 seconds total. It costs more tokens now because we send handbook passages along with the question, usually around 800 tokens instead of 80. LangSmith tracks the exact cost
 
@@ -111,6 +121,9 @@ module 2:  Now it takes about 1 second to search the handbook and 1.5 seconds fo
 
 
 
-8.module 1 : Built callgemini() function with retry logic. Followed GUIDE: requirements, plans, code, tests, commit. Everything else was given.
+8.
+module 1 : Built callgemini() function with retry logic. Followed GUIDE: requirements, plans, code, tests, commit. Everything else was given.
 
   module 2 :I built three pieces. First parses the handbook into 12 separate rules. Second searches those rules when someone asks a question and returns the closest 5. Third checks which rule IDs Gemini mentions and filters out any fake ones. Used the same GUIDE process - made requirements, plans, then coded and tested everything.
+
+  Module 5-  I built the state machine and the signed approval link. Followed the same GUIDE order — requirements, plan, code, test, commit. One Kiro suggestion I rejected was putting the approval check inside the agent loop; I kept it on the server instead, because a tool shouldn't be the thing guarding money.
