@@ -1,0 +1,20 @@
+2026-12-13 15:38:52,766 - httpx2 - INFO - HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+2026-12-13 15:38:52,824 - main - INFO - Loaded 10 employees from CSV
+2026-12-13 15:38:52,827 - httpx2 - INFO - HTTP Request: GET http://testserver/api/employees "HTTP/1.1 200 OK"
+2026-12-13 15:38:53,082 - claims_store - INFO - Claims table started from expense_claims.csv (6 claims)
+2026-12-13 15:38:58,534 - mcp.server.lowlevel.server - INFO - Processing request of type ListToolsRequest
+2026-12-13 15:39:00,315 - main - INFO - Chat request processed for Rohan Gupta
+2026-12-13 15:39:00,319 - httpx2 - INFO - HTTP Request: POST http://testserver/api/chat "HTTP/1.1 200 OK"
+2026-12-13 15:39:00,413 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2026-12-13 15:39:01,612 - httpx2 - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-13 15:39:01,618 - gemini_client - INFO - Gemini call successful: 19 tokens in 1.21s
+2026-12-13 15:39:05,443 - mcp.server.lowlevel.server - INFO - Processing request of type ListToolsRequest
+Traceback (most recent call last):
+  File "C:\Users\sanke\Workspaces\FinnacleDesk\check.py", line 262, in <module>
+    main()
+  File "C:\Users\sanke\Workspaces\FinnacleDesk\check.py", line 257, in main
+    print(f"\n\u2717 {total - passed} check(s) failed. Please review the output above.")
+  File "C:\Users\sanke\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2717' in position 2: character maps to <undefined>
