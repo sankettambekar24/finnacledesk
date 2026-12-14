@@ -46,6 +46,8 @@ module 1-  the architecture startts with user then chat agent , then guardrails 
 
      Module 5- added a state and a link, not a new service. A claim sits in a state field (waiting, then approved or rejected), and the approval link carries a signature. I built the state transitions and the approval endpoint; the storage layer was given.
 
+     module 6- By the end it's one server, one agent, and the tools we built: handbook search, claims check, and the approval step. The chat page sends the message, handle() runs the guard, then the agent loop calls Gemini, then the answer goes out. I wired the pieces together and added the eval report; the server skeleton came from the starter.
+
 
 
 
@@ -56,7 +58,7 @@ module 2- the AI only answers from handbook passages we give it. We search for r
 
     module 3A -  We block any message that contains a staff ID pattern like EMP-1234 before the AI even runs. The refusal message is returned directly, no API call made. I wrote the guard regex myself, the refusal response format was given.
 
-
+     module 6- Every answer has to quote a rule ID that actually came back from the search, and the code strips out any ID the search didn't return, so FIN-099 can't show up as a source. On top of that I ran a small set of questions with expected rule IDs and checked the output against them. My eval report had around 8 or 9 questions in it.
 
 
 
@@ -68,7 +70,7 @@ module 2- the AI only answers from handbook passages we give it. We search for r
      
      Module 5- The agent can't approve or reject a claim. It can only move a claim from waiting to "needs approval", and a manager has to click the signed link. And the state machine blocks going backwards, so a rejected claim can't be flipped back to waiting. I wrote the transition check, the rejection path was in the starter.
 
-
+     module 6-Everything stacked: the guard blocks staff IDs before any AI call, the claims tool has no employee-ID input, the agent stops at 4 calls, the decision comes from the rule card and not the model, and a manager has to approve. I built the claims tool and the limits check; the full version adds an allow-list of tools.
 
 
 
@@ -116,7 +118,7 @@ module 2:  Now it takes about 1 second to search the handbook and 1.5 seconds fo
 
       module 4-  This part is almost free time-wise because it's all local — file read and set lookup, no extra AI call. The AI cost only goes up if the agent asks a follow-up after getting the decision back. I'd check LangSmith for the exact number, mine was still around the Module 3b figure.
 
-
+      module 6-A single question is now 2 to 3 AI calls because the agent may search and then check a claim, so it's roughly 3 to 4 seconds end to end and closer to 800 to 1000 tokens. LangSmith shows the per-request cost in the trace, and I put the cost and latency lines in the eval report.
 
 
 
@@ -127,3 +129,5 @@ module 1 : Built callgemini() function with retry logic. Followed GUIDE: require
   module 2 :I built three pieces. First parses the handbook into 12 separate rules. Second searches those rules when someone asks a question and returns the closest 5. Third checks which rule IDs Gemini mentions and filters out any fake ones. Used the same GUIDE process - made requirements, plans, then coded and tested everything.
 
   Module 5-  I built the state machine and the signed approval link. Followed the same GUIDE order — requirements, plan, code, test, commit. One Kiro suggestion I rejected was putting the approval check inside the agent loop; I kept it on the server instead, because a tool shouldn't be the thing guarding money.
+
+   module 6- I built the callGemini retry function in Module 1, the handbook parser, search and rule-ID filter in Module 2, the guard and claims tool in 3a/3b, the rule card and duplicate check in Module 4, the state machine and signed link in Module 5, and the wiring plus evals in Module 6. Everything else was given as starters, and I tagged each module in git. One Kiro suggestion I turned down was letting the agent write its own SQL; I kept the fixed tools instead because it's harder to control.
